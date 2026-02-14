@@ -1,0 +1,80 @@
+{
+  "model_name": "fruit_freshness_model",
+  "version": "2.0.0",
+  "input_shape": [
+    224,
+    224,
+    3
+  ],
+  "input_type": "image",
+  "output_type": "multi_class_classification",
+  "num_classes": 6,
+  "classes": [
+    "fresh_apple",
+    "fresh_banana",
+    "fresh_strawberry",
+    "rotten_apple",
+    "rotten_banana",
+    "rotten_strawberry"
+  ],
+  "class_labels": {
+    "fresh_apple": {
+      "display_name": "Fresh Apple",
+      "description": "This apple appears fresh and safe to eat.",
+      "freshness": "fresh",
+      "color": "#4CAF50",
+      "emoji": "check"
+    },
+    "fresh_banana": {
+      "display_name": "Fresh Banana",
+      "description": "This banana appears fresh and safe to eat.",
+      "freshness": "fresh",
+      "color": "#4CAF50",
+      "emoji": "check"
+    },
+    "fresh_strawberry": {
+      "display_name": "Fresh Strawberry",
+      "description": "This strawberry appears fresh and safe to eat.",
+      "freshness": "fresh",
+      "color": "#4CAF50",
+      "emoji": "check"
+    },
+    "rotten_apple": {
+      "display_name": "Rotten Apple",
+      "description": "This apple shows signs of spoilage. Not recommended for consumption.",
+      "freshness": "rotten",
+      "color": "#F44336",
+      "emoji": "warning"
+    },
+    "rotten_banana": {
+      "display_name": "Rotten Banana",
+      "description": "This banana shows signs of spoilage. Not recommended for consumption.",
+      "freshness": "rotten",
+      "color": "#F44336",
+      "emoji": "warning"
+    },
+    "rotten_strawberry": {
+      "display_name": "Rotten Strawberry",
+      "description": "This strawberry shows signs of spoilage. Not recommended for consumption.",
+      "freshness": "rotten",
+      "color": "#F44336",
+      "emoji": "warning"
+    }
+  },
+  "confidence_thresholds": {
+    "high": 0.8,
+    "medium": 0.6,
+    "low": 0.4
+  },
+  "preprocessing": {
+    "resize": [
+      224,
+      224
+    ],
+    "normalize": true,
+    "normalize_range": [
+      0,
+      1
+    ]
+  }
+}

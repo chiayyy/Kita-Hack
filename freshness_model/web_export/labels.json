@@ -1,0 +1,35 @@
+{
+  "classes": [
+    "fresh_apple",
+    "fresh_banana",
+    "fresh_strawberry",
+    "rotten_apple",
+    "rotten_banana",
+    "rotten_strawberry"
+  ],
+  "num_classes": 6,
+  "display_names": {
+    "fresh_apple": "Fresh Apple",
+    "fresh_banana": "Fresh Banana",
+    "fresh_strawberry": "Fresh Strawberry",
+    "rotten_apple": "Rotten Apple",
+    "rotten_banana": "Rotten Banana",
+    "rotten_strawberry": "Rotten Strawberry"
+  },
+  "freshness": {
+    "fresh_apple": "fresh",
+    "fresh_banana": "fresh",
+    "fresh_strawberry": "fresh",
+    "rotten_apple": "rotten",
+    "rotten_banana": "rotten",
+    "rotten_strawberry": "rotten"
+  },
+  "recommendations": {
+    "fresh_apple": "This apple looks fresh and safe to consume.",
+    "fresh_banana": "This banana looks fresh and safe to consume.",
+    "fresh_strawberry": "This strawberry looks fresh and safe to consume.",
+    "rotten_apple": "This apple shows signs of decay. Not recommended for consumption.",
+    "rotten_banana": "This banana shows signs of decay. Not recommended for consumption.",
+    "rotten_strawberry": "This strawberry shows signs of decay. Not recommended for consumption."
+  }
+}

@@ -1,0 +1,38 @@
+# Virtual environment
+freshness_model/venv/
+
+# Dataset (too large for git)
+Dataset/
+freshness_model/data/raw/
+freshness_model/data/processed/
+freshness_model/data/train/
+freshness_model/data/val/
+freshness_model/data/test/
+
+# Large model files
+freshness_model/models/*.keras
+freshness_model/models/*.h5
+freshness_model/web_export/saved_model/
+freshness_model/web_export/model.h5
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Screenshots/captures
+freshness_model/screenshot_*.jpg
+freshness_model/capture_*.jpg
+
+# Temp
+*.tmp
+*.log

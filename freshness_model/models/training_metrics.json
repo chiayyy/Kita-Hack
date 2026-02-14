@@ -1,0 +1,19 @@
+{
+  "final_accuracy": 0.9764705896377563,
+  "training_date": "2026-02-14T10:13:12.000336",
+  "model_type": "MobileNetV2",
+  "input_size": [
+    224,
+    224
+  ],
+  "num_classes": 6,
+  "class_names": [
+    "fresh_apple",
+    "fresh_banana",
+    "fresh_strawberry",
+    "rotten_apple",
+    "rotten_banana",
+    "rotten_strawberry"
+  ],
+  "classification_type": "multi-class (6 classes)"
+}

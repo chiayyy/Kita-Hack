@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit Freshness Checker</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0"></script>
+    <script src="freshness_classifier.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        #webcam {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        #startBtn {
+            background: #4CAF50;
+            color: white;
+        }
+        #startBtn:hover {
+            background: #45a049;
+        }
+        #captureBtn {
+            background: #2196F3;
+            color: white;
+        }
+        #captureBtn:hover {
+            background: #1976D2;
+        }
+        #captureBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .result-emoji {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        .result-label {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .result-confidence {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+        .result-description {
+            margin-top: 15px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fruit Freshness Checker</h1>
+        <p class="subtitle">Point your camera at a fruit to check if it's fresh</p>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading AI model...</p>
+        </div>
+
+        <div id="mainContent" style="display: none;">
+            <div class="video-container">
+                <video id="webcam" autoplay playsinline></video>
+            </div>
+
+            <div class="controls">
+                <button id="startBtn">Start Camera</button>
+                <button id="captureBtn" disabled>Check Freshness</button>
+            </div>
+
+            <div class="result" id="result">
+                <div class="result-emoji" id="resultEmoji"></div>
+                <div class="result-label" id="resultLabel"></div>
+                <div class="result-confidence" id="resultConfidence"></div>
+                <div class="result-description" id="resultDescription"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const classifier = new FreshnessClassifier();
+        const video = document.getElementById('webcam');
+        const startBtn = document.getElementById('startBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const resultDiv = document.getElementById('result');
+        const loading = document.getElementById('loading');
+        const mainContent = document.getElementById('mainContent');
+
+        let stream = null;
+
+        // Emoji mapping
+        const emojiMap = {
+            'check': '&#10004;',
+            'warning': '&#9888;'
+        };
+
+        // Load model
+        async function init() {
+            const loaded = await classifier.load();
+            if (loaded) {
+                loading.style.display = 'none';
+                mainContent.style.display = 'block';
+            } else {
+                loading.innerHTML = '<p style="color: red;">Failed to load model. Please refresh.</p>';
+            }
+        }
+
+        // Start camera
+        startBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: 640, height: 480 }
+                });
+                video.srcObject = stream;
+                captureBtn.disabled = false;
+                startBtn.textContent = 'Camera Active';
+                startBtn.style.background = '#45a049';
+            } catch (err) {
+                alert('Could not access camera: ' + err.message);
+            }
+        });
+
+        // Capture and classify
+        captureBtn.addEventListener('click', async () => {
+            if (!stream) return;
+
+            captureBtn.textContent = 'Analyzing...';
+            captureBtn.disabled = true;
+
+            try {
+                const result = await classifier.classify(video);
+
+                resultDiv.style.background = result.color + '20';
+                resultDiv.style.border = '2px solid ' + result.color;
+                document.getElementById('resultEmoji').innerHTML = emojiMap[result.emoji] || result.emoji;
+                document.getElementById('resultLabel').textContent = result.displayName;
+                document.getElementById('resultLabel').style.color = result.color;
+                document.getElementById('resultConfidence').textContent =
+                    'Confidence: ' + result.confidencePercent;
+                document.getElementById('resultDescription').textContent = result.description;
+
+                resultDiv.classList.add('show');
+            } catch (err) {
+                alert('Classification error: ' + err.message);
+            }
+
+            captureBtn.textContent = 'Check Freshness';
+            captureBtn.disabled = false;
+        });
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
